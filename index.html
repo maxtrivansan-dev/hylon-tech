@@ -1,0 +1,2411 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hylontech - Smart Hydroponics</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background: #0a0e1a;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .bg-gradient {
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 20% 30%,
+            rgba(59, 130, 246, 0.15),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 80% 70%,
+            rgba(139, 92, 246, 0.12),
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+      .container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+      }
+      header {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(20px);
+        padding: 20px 30px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+      .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .logo-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+      .logo-text h1 {
+        color: #f8fafc;
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .logo-text p {
+        color: #94a3b8;
+        font-size: 13px;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .datetime {
+        text-align: right;
+        color: #cbd5e1;
+        font-size: 13px;
+      }
+      .datetime .time {
+        font-size: 20px;
+        font-weight: 600;
+        color: #f8fafc;
+        display: block;
+      }
+      .status-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        background: rgba(34, 197, 94, 0.1);
+        border-radius: 12px;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 10px #22c55e;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+      .status-badge span {
+        color: #22c55e;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(20px);
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(59, 130, 246, 0.3);
+        box-shadow: 0 20px 60px rgba(59, 130, 246, 0.2);
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.3s;
+      }
+      .card-icon:hover {
+        transform: rotate(360deg) scale(1.1);
+      }
+      .sensor-value {
+        font-size: 48px;
+        font-weight: 700;
+        margin: 15px 0 8px;
+        background: linear-gradient(135deg, #f8fafc, #cbd5e1);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+      }
+      .sensor-unit {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 500;
+      }
+      .full-width {
+        grid-column: 1 / -1;
+      }
+      .mode-selector {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 4px;
+        background: rgba(15, 23, 42, 0.8);
+        border-radius: 12px;
+      }
+      .mode-btn {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .mode-btn.active {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+      }
+      .control-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+      }
+      .control-item {
+        background: rgba(15, 23, 42, 0.6);
+        padding: 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .control-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #cbd5e1;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .toggle-btn {
+        width: 50px;
+        height: 26px;
+        border-radius: 13px;
+        background: rgba(71, 85, 105, 0.5);
+        position: relative;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .toggle-btn.on {
+        background: linear-gradient(135deg, #22c55e, #10b981);
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+      }
+      .toggle-btn::after {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: white;
+        top: 2px;
+        left: 3px;
+        transition: all 0.3s;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+      .toggle-btn.on::after {
+        left: 26px;
+      }
+      .relay-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+      .relay-item {
+        background: rgba(15, 23, 42, 0.6);
+        padding: 20px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.3s;
+      }
+      .relay-item.active {
+        background: linear-gradient(
+          135deg,
+          rgba(34, 197, 94, 0.2),
+          rgba(16, 185, 129, 0.1)
+        );
+        border-color: rgba(34, 197, 94, 0.3);
+        box-shadow: 0 8px 20px rgba(34, 197, 94, 0.2);
+      }
+      .relay-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, 0.1);
+      }
+      .relay-item.active .relay-icon {
+        background: rgba(34, 197, 94, 0.2);
+        animation: pulse 2s infinite;
+      }
+      .relay-info {
+        flex: 1;
+      }
+      .relay-name {
+        font-weight: 600;
+        font-size: 15px;
+        color: #f8fafc;
+        margin-bottom: 4px;
+      }
+      .relay-status {
+        font-size: 13px;
+        color: #64748b;
+      }
+      .relay-item.active .relay-status {
+        color: #22c55e;
+      }
+      .chart-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+      .chart-tab {
+        padding: 8px 16px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 13px;
+        color: #94a3b8;
+        transition: all 0.3s;
+      }
+      .chart-tab.active {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+      }
+      .chart-container {
+        height: 300px;
+        margin-top: 20px;
+      }
+      .emergency-btn {
+        width: 100%;
+        padding: 18px;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        transition: all 0.3s;
+      }
+      .emergency-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(239, 68, 68, 0.5);
+      }
+      .ai-prediction-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+      .ai-prediction-item {
+        background: rgba(15, 23, 42, 0.6);
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: all 0.3s;
+      }
+      .ai-prediction-item:hover {
+        transform: translateY(-3px);
+        border-color: rgba(139, 92, 246, 0.3);
+        box-shadow: 0 12px 24px rgba(139, 92, 246, 0.2);
+      }
+      .ai-label {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ai-value {
+        font-size: 18px;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-top: 5px;
+      }
+      .harvest-item {
+        text-align: center;
+      }
+      .harvest-value {
+        font-size: 36px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #8b5cf6, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 10px 0;
+      }
+      .harvest-unit {
+        font-size: 14px;
+        color: #64748b;
+        font-weight: 500;
+      }
+      .loading {
+        text-align: center;
+        padding: 60px;
+        color: #cbd5e1;
+        font-size: 18px;
+      }
+      @media (max-width: 768px) {
+        header {
+          flex-direction: column;
+          gap: 15px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .sensor-value {
+          font-size: 36px;
+        }
+      }
+
+      .detection-section {
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(20px);
+        padding: 24px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        margin-bottom: 20px;
+      }
+
+      .upload-area {
+        border: 2px dashed rgba(139, 92, 246, 0.4);
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.6);
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 20px;
+      }
+
+      .upload-area:hover {
+        border-color: rgba(139, 92, 246, 0.8);
+        background: rgba(139, 92, 246, 0.1);
+      }
+
+      .upload-area input {
+        display: none;
+      }
+
+      .upload-icon {
+        font-size: 48px;
+        color: #8b5cf6;
+        margin-bottom: 15px;
+      }
+
+      .upload-text {
+        color: #cbd5e1;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .upload-subtext {
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .analyze-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 15px;
+      }
+
+      .analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4);
+      }
+
+      .analyze-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .preview-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .preview-box {
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 16px;
+        padding: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .preview-box h3 {
+        color: #f8fafc;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .preview-image {
+        width: 100%;
+        border-radius: 12px;
+        margin-bottom: 15px;
+        max-height: 300px;
+        object-fit: cover;
+      }
+
+      .result-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 15px;
+      }
+
+      .result-badge.ready {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .result-badge.not-ready {
+        background: rgba(245, 158, 11, 0.2);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+      }
+
+      .result-badge.healthy {
+        background: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .result-badge.diseased {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+
+      .confidence-bar {
+        background: rgba(255, 255, 255, 0.1);
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #8b5cf6, #ec4899);
+        transition: width 0.5s;
+      }
+
+      .disease-info {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 15px;
+      }
+
+      .disease-name {
+        color: #ef4444;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .treatment-title {
+        color: #f8fafc;
+        font-weight: 600;
+        font-size: 14px;
+        margin: 15px 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .treatment-list {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.8;
+        padding-left: 20px;
+      }
+
+      .treatment-list li {
+        margin-bottom: 8px;
+      }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .info-text {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-top: 10px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 768px) {
+        .preview-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .crop-selector {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding: 6px;
+        background: rgba(15, 23, 42, 0.8);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .crop-btn {
+        flex: 1;
+        padding: 16px 24px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: #94a3b8;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 700;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .crop-btn:hover {
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .crop-btn.active {
+        background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+        color: white;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+      }
+
+      .crop-content {
+        display: none;
+      }
+
+      .crop-content.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-gradient"></div>
+    <div class="container">
+      <header>
+        <div class="logo-section">
+          <div class="logo-icon"><i data-lucide="sprout"></i></div>
+          <div class="logo-text">
+            <h1>Hylon-tech</h1>
+            <p>Smart Greenhouse</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="datetime">
+            <span class="time" id="time">--:--</span>
+            <span id="date">Loading...</span>
+          </div>
+          <div class="status-badge">
+            <div class="status-dot"></div>
+            <span id="status">Connecting</span>
+          </div>
+        </div>
+      </header>
+
+      <div id="loading" class="loading">Loading dashboard...</div>
+      <div id="dashboard" style="display: none">
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Temperature</span>
+              <div
+                class="card-icon"
+                style="background: rgba(239, 68, 68, 0.15); color: #ef4444"
+              >
+                <i data-lucide="thermometer"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="suhu">--</div>
+            <div class="sensor-unit">°C</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Humidity</span>
+              <div
+                class="card-icon"
+                style="background: rgba(59, 130, 246, 0.15); color: #3b82f6"
+              >
+                <i data-lucide="droplets"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="kelembaban">--</div>
+            <div class="sensor-unit">%</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Light</span>
+              <div
+                class="card-icon"
+                style="background: rgba(245, 158, 11, 0.15); color: #f59e0b"
+              >
+                <i data-lucide="sun"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="cahaya">--</div>
+            <div class="sensor-unit">lux</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">pH Level</span>
+              <div
+                class="card-icon"
+                style="background: rgba(99, 102, 241, 0.15); color: #6366f1"
+              >
+                <i data-lucide="beaker"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="ph">--</div>
+            <div class="sensor-unit">pH</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">TDS</span>
+              <div
+                class="card-icon"
+                style="background: rgba(34, 197, 94, 0.15); color: #22c55e"
+              >
+                <i data-lucide="flask-conical"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="tds">--</div>
+            <div class="sensor-unit">ppm</div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Water Level</span>
+              <div
+                class="card-icon"
+                style="background: rgba(6, 182, 212, 0.15); color: #06b6d4"
+              >
+                <i data-lucide="waves"></i>
+              </div>
+            </div>
+            <div class="sensor-value" id="level_air">--</div>
+            <div class="sensor-unit">cm</div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card full-width">
+            <div class="card-header">
+              <span class="card-title">🤖 AI Predictions</span>
+            </div>
+            <div class="ai-prediction-grid">
+              <div class="ai-prediction-item">
+                <div class="ai-label">
+                  <i data-lucide="wind"></i>
+                  Kontrol Iklim
+                </div>
+                <div class="ai-value" id="kontrolIklim">--</div>
+              </div>
+              <div class="ai-prediction-item">
+                <div class="ai-label">
+                  <i data-lucide="flask-conical"></i>
+                  Kontrol Nutrisi
+                </div>
+                <div class="ai-value" id="kontrolNutrisi">--</div>
+              </div>
+              <div class="ai-prediction-item">
+                <div class="ai-label">
+                  <i data-lucide="droplet"></i>
+                  Status Air
+                </div>
+                <div class="ai-value" id="statusAir">--</div>
+              </div>
+              <div class="ai-prediction-item">
+                <div class="ai-label">
+                  <i data-lucide="sprout"></i>
+                  Kondisi Tanaman
+                </div>
+                <div class="ai-value" id="kondisiTanaman">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🌾 Prediksi Panen</span>
+            </div>
+            <div class="harvest-item">
+              <div class="ai-label" style="justify-content: center">
+                <i data-lucide="scale"></i>
+                Berat Panen
+              </div>
+              <div class="harvest-value" id="beratPanen">--</div>
+              <div class="harvest-unit">kilogram</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">⏰ Waktu Panen</span>
+            </div>
+            <div class="harvest-item">
+              <div class="ai-label" style="justify-content: center">
+                <i data-lucide="calendar-days"></i>
+                Sisa Hari
+              </div>
+              <div class="harvest-value" id="sisaHari">--</div>
+              <div class="harvest-unit">hari lagi</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <!-- CROP SELECTOR -->
+          <div class="card full-width">
+            <div class="card-header">
+              <span class="card-title">🔬 Deteksi AI - Pilih Tanaman</span>
+            </div>
+
+            <div class="crop-selector">
+              <button class="crop-btn active" onclick="switchCrop('lettuce')">
+                <span>🥬</span>
+                <span>SELADA</span>
+              </button>
+              <button class="crop-btn" onclick="switchCrop('melon')">
+                <span>🍈</span>
+                <span>MELON</span>
+              </button>
+            </div>
+
+            <!-- KONTEN SELADA -->
+            <div id="lettuce-content" class="crop-content active">
+              <div style="margin-bottom: 30px">
+                <h3
+                  style="
+                    color: #f8fafc;
+                    font-size: 18px;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <i data-lucide="leaf"></i>
+                  Deteksi Kesiapan Panen Selada
+                </h3>
+
+                <div class="upload-area" id="uploadAreaHarvest">
+                  <input type="file" id="imageInputHarvest" accept="image/*" />
+                  <div class="upload-icon">📸</div>
+                  <div class="upload-text">
+                    Upload Foto Selada untuk Cek Kesiapan Panen
+                  </div>
+                  <div class="upload-subtext">
+                    Ambil foto keseluruhan tanaman selada (JPG, PNG - Max 5MB)
+                  </div>
+                </div>
+
+                <button class="analyze-btn" id="analyzeBtnHarvest" disabled>
+                  <i data-lucide="scan-line"></i>
+                  <span id="analyzeBtnTextHarvest"
+                    >Analisis Kesiapan Panen</span
+                  >
+                </button>
+
+                <div
+                  class="preview-container"
+                  id="resultsContainerHarvest"
+                  style="display: none"
+                >
+                  <div class="preview-box">
+                    <h3><i data-lucide="image"></i> Preview Gambar</h3>
+                    <img id="previewImageHarvest" class="preview-image" />
+                  </div>
+                  <div class="preview-box">
+                    <h3><i data-lucide="activity"></i> Hasil Deteksi Panen</h3>
+                    <div id="harvestResult"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style="
+                  border-top: 1px solid rgba(255, 255, 255, 0.1);
+                  padding-top: 30px;
+                "
+              >
+                <h3
+                  style="
+                    color: #f8fafc;
+                    font-size: 18px;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <i data-lucide="bug"></i>
+                  Deteksi Penyakit Selada
+                </h3>
+
+                <div class="upload-area" id="uploadAreaDisease">
+                  <input type="file" id="imageInputDisease" accept="image/*" />
+                  <div class="upload-icon">🔍</div>
+                  <div class="upload-text">
+                    Upload Foto Daun Selada untuk Deteksi Penyakit
+                  </div>
+                  <div class="upload-subtext">
+                    Ambil foto close-up daun yang terlihat gejala (JPG, PNG -
+                    Max 5MB)
+                  </div>
+                </div>
+
+                <button
+                  class="analyze-btn"
+                  id="analyzeBtnDisease"
+                  disabled
+                  style="background: linear-gradient(135deg, #ef4444, #dc2626)"
+                >
+                  <i data-lucide="microscope"></i>
+                  <span id="analyzeBtnTextDisease">Analisis Penyakit</span>
+                </button>
+
+                <div
+                  class="preview-container"
+                  id="resultsContainerDisease"
+                  style="display: none"
+                >
+                  <div class="preview-box">
+                    <h3><i data-lucide="image"></i> Preview Gambar</h3>
+                    <img id="previewImageDisease" class="preview-image" />
+                  </div>
+                  <div class="preview-box">
+                    <h3>
+                      <i data-lucide="shield-alert"></i> Hasil Deteksi Penyakit
+                    </h3>
+                    <div id="diseaseResult"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KONTEN MELON -->
+            <div id="melon-content" class="crop-content">
+              <div style="margin-bottom: 30px">
+                <h3
+                  style="
+                    color: #f8fafc;
+                    font-size: 18px;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <i data-lucide="apple"></i>
+                  Deteksi Kematangan Melon
+                </h3>
+
+                <div class="upload-area" id="uploadAreaMelonRipeness">
+                  <input
+                    type="file"
+                    id="imageInputMelonRipeness"
+                    accept="image/*"
+                  />
+                  <div class="upload-icon">🍈</div>
+                  <div class="upload-text">
+                    Upload Foto Buah Melon untuk Cek Kematangan
+                  </div>
+                  <div class="upload-subtext">
+                    Ambil foto keseluruhan buah melon (JPG, PNG - Max 5MB)
+                  </div>
+                </div>
+
+                <button
+                  class="analyze-btn"
+                  id="analyzeBtnMelonRipeness"
+                  disabled
+                  style="background: linear-gradient(135deg, #f59e0b, #d97706)"
+                >
+                  <i data-lucide="scan"></i>
+                  <span id="analyzeBtnTextMelonRipeness"
+                    >Analisis Kematangan</span
+                  >
+                </button>
+
+                <div
+                  class="preview-container"
+                  id="resultsContainerMelonRipeness"
+                  style="display: none"
+                >
+                  <div class="preview-box">
+                    <h3><i data-lucide="image"></i> Preview Gambar</h3>
+                    <img id="previewImageMelonRipeness" class="preview-image" />
+                  </div>
+                  <div class="preview-box">
+                    <h3>
+                      <i data-lucide="fruit"></i> Hasil Deteksi Kematangan
+                    </h3>
+                    <div id="melonRipenessResult"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style="
+                  border-top: 1px solid rgba(255, 255, 255, 0.1);
+                  padding-top: 30px;
+                "
+              >
+                <h3
+                  style="
+                    color: #f8fafc;
+                    font-size: 18px;
+                    font-weight: 700;
+                    margin-bottom: 20px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                >
+                  <i data-lucide="bug"></i>
+                  Deteksi Penyakit Melon
+                </h3>
+
+                <div class="upload-area" id="uploadAreaMelonDisease">
+                  <input
+                    type="file"
+                    id="imageInputMelonDisease"
+                    accept="image/*"
+                  />
+                  <div class="upload-icon">🔍</div>
+                  <div class="upload-text">
+                    Upload Foto Daun/Buah Melon untuk Deteksi Penyakit
+                  </div>
+                  <div class="upload-subtext">
+                    Ambil foto area yang menunjukkan gejala penyakit (JPG, PNG -
+                    Max 5MB)
+                  </div>
+                </div>
+
+                <button
+                  class="analyze-btn"
+                  id="analyzeBtnMelonDisease"
+                  disabled
+                  style="background: linear-gradient(135deg, #dc2626, #b91c1c)"
+                >
+                  <i data-lucide="bug"></i>
+                  <span id="analyzeBtnTextMelonDisease"
+                    >Analisis Penyakit Melon</span
+                  >
+                </button>
+
+                <div
+                  class="preview-container"
+                  id="resultsContainerMelonDisease"
+                  style="display: none"
+                >
+                  <div class="preview-box">
+                    <h3><i data-lucide="image"></i> Preview Gambar</h3>
+                    <img id="previewImageMelonDisease" class="preview-image" />
+                  </div>
+                  <div class="preview-box">
+                    <h3>
+                      <i data-lucide="shield-alert"></i> Hasil Deteksi Penyakit
+                    </h3>
+                    <div id="melonDiseaseResult"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card full-width">
+            <div class="card-header">
+              <span class="card-title">Monitoring Charts</span>
+            </div>
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchChart('all')">
+                All Sensors
+              </button>
+              <button class="chart-tab" onclick="switchChart('suhu')">
+                Temperature
+              </button>
+              <button class="chart-tab" onclick="switchChart('kelembaban')">
+                Humidity
+              </button>
+              <button class="chart-tab" onclick="switchChart('cahaya')">
+                Light
+              </button>
+              <button class="chart-tab" onclick="switchChart('ph')">pH</button>
+              <button class="chart-tab" onclick="switchChart('tds')">
+                TDS
+              </button>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card full-width">
+            <div class="card-header">
+              <span class="card-title">Relay Status</span>
+            </div>
+            <div class="relay-grid">
+              <div class="relay-item" id="r1">
+                <div class="relay-icon"><i data-lucide="fan"></i></div>
+                <div class="relay-info">
+                  <div class="relay-name">Kipas</div>
+                  <div class="relay-status">OFF</div>
+                </div>
+              </div>
+              <div class="relay-item" id="r2">
+                <div class="relay-icon"><i data-lucide="umbrella"></i></div>
+                <div class="relay-info">
+                  <div class="relay-name">Shading</div>
+                  <div class="relay-status">OFF</div>
+                </div>
+              </div>
+              <div class="relay-item" id="r3">
+                <div class="relay-icon"><i data-lucide="syringe"></i></div>
+                <div class="relay-info">
+                  <div class="relay-name">Pompa Nutrisi</div>
+                  <div class="relay-status">OFF</div>
+                </div>
+              </div>
+              <div class="relay-item" id="r4">
+                <div class="relay-icon"><i data-lucide="droplet"></i></div>
+                <div class="relay-info">
+                  <div class="relay-name">Pompa Air</div>
+                  <div class="relay-status">OFF</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card full-width">
+            <div class="card-header">
+              <span class="card-title">Control Panel</span>
+            </div>
+            <div class="mode-selector">
+              <button
+                class="mode-btn active"
+                id="autoBtn"
+                onclick="setMode('AUTO')"
+              >
+                AUTO MODE
+              </button>
+              <button
+                class="mode-btn"
+                id="manualBtn"
+                onclick="setMode('MANUAL')"
+              >
+                MANUAL MODE
+              </button>
+            </div>
+            <div class="control-grid" id="controls" style="display: none">
+              <div class="control-item">
+                <div class="control-label"><i data-lucide="fan"></i> Kipas</div>
+                <div class="toggle-btn" id="t1" onclick="toggle('kipas')"></div>
+              </div>
+              <div class="control-item">
+                <div class="control-label">
+                  <i data-lucide="umbrella"></i> Shading
+                </div>
+                <div
+                  class="toggle-btn"
+                  id="t2"
+                  onclick="toggle('shading')"
+                ></div>
+              </div>
+              <div class="control-item">
+                <div class="control-label">
+                  <i data-lucide="syringe"></i> Nutrisi
+                </div>
+                <div
+                  class="toggle-btn"
+                  id="t3"
+                  onclick="toggle('pompa_nutrisi')"
+                ></div>
+              </div>
+              <div class="control-item">
+                <div class="control-label">
+                  <i data-lucide="droplet"></i> Air
+                </div>
+                <div
+                  class="toggle-btn"
+                  id="t4"
+                  onclick="toggle('pompa_air')"
+                ></div>
+              </div>
+            </div>
+            <button class="emergency-btn" onclick="emergency()">
+              <i data-lucide="alert-triangle"></i>
+              EMERGENCY STOP
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getDatabase,
+        ref,
+        onValue,
+        set,
+        get,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const app = initializeApp({
+        apiKey: "AIzaSyC6lN3O1msNhTW-KoMULpMmpxW5JAofgbg",
+        authDomain: "hylontech.firebaseapp.com",
+        databaseURL: "https://hylontech-default-rtdb.firebaseio.com",
+        projectId: "hylontech",
+        storageBucket: "hylontech.firebasestorage.app",
+        messagingSenderId: "979025641652",
+        appId: "1:979025641652:web:f3ab72b3cc46c43de017e1",
+      });
+      const db = getDatabase(app);
+
+      let chart,
+        mode = "AUTO",
+        view = "all";
+      let data = {
+        suhu: [],
+        kelembaban: [],
+        cahaya: [],
+        ph: [],
+        tds: [],
+        level_air: [],
+        timestamps: [],
+      };
+      const MAX = 20;
+
+      function updateTime() {
+        const n = new Date();
+        document.getElementById("time").textContent = n.toLocaleTimeString(
+          "id",
+          { hour: "2-digit", minute: "2-digit" },
+        );
+        document.getElementById("date").textContent = n.toLocaleDateString(
+          "id",
+          { weekday: "long", day: "numeric", month: "long" },
+        );
+      }
+      setInterval(updateTime, 1000);
+      updateTime();
+
+      function initChart() {
+        const ctx = document.getElementById("chart").getContext("2d");
+        chart = new Chart(ctx, {
+          type: "line",
+          data: { labels: [], datasets: [] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: "#cbd5e1" } } },
+            scales: {
+              x: {
+                ticks: { color: "#64748b" },
+                grid: { color: "rgba(255,255,255,0.05)" },
+              },
+              y: {
+                ticks: { color: "#64748b" },
+                grid: { color: "rgba(255,255,255,0.05)" },
+              },
+            },
+          },
+        });
+      }
+
+      function updateChartData(d) {
+        const t = new Date().toLocaleTimeString("id", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        data.timestamps.push(t);
+        data.suhu.push(d.suhu || 0);
+        data.kelembaban.push(d.kelembaban || 0);
+        data.cahaya.push(d.cahaya || 0);
+        data.ph.push(d.ph || 0);
+        data.tds.push(d.tds || 0);
+        data.level_air.push(d.level_air || 0);
+        if (data.timestamps.length > MAX) {
+          Object.keys(data).forEach((k) => data[k].shift());
+        }
+        updateChart(view);
+      }
+
+      function updateChart(v) {
+        view = v;
+        chart.data.labels = data.timestamps;
+        if (v === "all") {
+          chart.data.datasets = [
+            {
+              label: "Suhu",
+              data: data.suhu,
+              borderColor: "#ef4444",
+              tension: 0.4,
+            },
+            {
+              label: "Kelembaban",
+              data: data.kelembaban,
+              borderColor: "#3b82f6",
+              tension: 0.4,
+            },
+            {
+              label: "Cahaya/100",
+              data: data.cahaya.map((x) => x / 100),
+              borderColor: "#f59e0b",
+              tension: 0.4,
+            },
+            {
+              label: "pH",
+              data: data.ph,
+              borderColor: "#6366f1",
+              tension: 0.4,
+            },
+            {
+              label: "TDS/100",
+              data: data.tds.map((x) => x / 100),
+              borderColor: "#22c55e",
+              tension: 0.4,
+            },
+          ];
+        } else {
+          const cfg = {
+            suhu: { label: "Suhu (°C)", color: "#ef4444", data: data.suhu },
+            kelembaban: {
+              label: "Kelembaban (%)",
+              color: "#3b82f6",
+              data: data.kelembaban,
+            },
+            cahaya: {
+              label: "Cahaya (lux)",
+              color: "#f59e0b",
+              data: data.cahaya,
+            },
+            ph: { label: "pH", color: "#6366f1", data: data.ph },
+            tds: { label: "TDS (ppm)", color: "#22c55e", data: data.tds },
+          }[v];
+          chart.data.datasets = [
+            {
+              label: cfg.label,
+              data: cfg.data,
+              borderColor: cfg.color,
+              fill: true,
+              backgroundColor: cfg.color + "20",
+              tension: 0.4,
+            },
+          ];
+        }
+        chart.update();
+      }
+
+      window.switchChart = function (v) {
+        document
+          .querySelectorAll(".chart-tab")
+          .forEach((t) => t.classList.remove("active"));
+        event.target.classList.add("active");
+        updateChart(v);
+      };
+
+      function updateRelay(id, status) {
+        const el = document.getElementById(id);
+        const s = el.querySelector(".relay-status");
+        if (status === "ON") {
+          el.classList.add("active");
+          s.textContent = "ON - Active";
+        } else {
+          el.classList.remove("active");
+          s.textContent = "OFF - Standby";
+        }
+      }
+
+      window.setMode = async function (m) {
+        await set(ref(db, "hidroponik_melon/control/mode"), m);
+        mode = m;
+        document
+          .getElementById("autoBtn")
+          .classList.toggle("active", m === "AUTO");
+        document
+          .getElementById("manualBtn")
+          .classList.toggle("active", m === "MANUAL");
+        document.getElementById("controls").style.display =
+          m === "MANUAL" ? "grid" : "none";
+      };
+
+      window.toggle = async function (c) {
+        if (mode !== "MANUAL") return;
+        const r = ref(db, `hidroponik_melon/control/${c}`);
+        const snap = await get(r);
+        await set(r, snap.val() === "ON" ? "OFF" : "ON");
+      };
+
+      window.emergency = async function () {
+        if (confirm("Aktifkan emergency stop?")) {
+          await set(
+            ref(db, "hidroponik_melon/control/emergency_stop"),
+            "ACTIVATE",
+          );
+        }
+      };
+
+      onValue(ref(db, "hidroponik_melon/sensor"), (snap) => {
+        const d = snap.val();
+        if (d) {
+          document.getElementById("suhu").textContent =
+            d.suhu?.toFixed(1) || "--";
+          document.getElementById("kelembaban").textContent =
+            d.kelembaban?.toFixed(1) || "--";
+          document.getElementById("cahaya").textContent =
+            d.cahaya?.toFixed(0) || "--";
+          document.getElementById("ph").textContent = d.ph?.toFixed(1) || "--";
+          document.getElementById("tds").textContent =
+            d.tds?.toFixed(0) || "--";
+          document.getElementById("level_air").textContent =
+            d.level_air?.toFixed(1) || "--";
+          updateChartData(d);
+        }
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+      });
+
+      onValue(ref(db, "hidroponik_melon/relay"), (snap) => {
+        const d = snap.val();
+        if (d) {
+          updateRelay("r1", d.kipas);
+          updateRelay("r2", d.shading);
+          updateRelay("r3", d.pompa_nutrisi);
+          updateRelay("r4", d.pompa_air);
+        }
+      });
+
+      onValue(ref(db, "hidroponik_melon/control"), (snap) => {
+        const d = snap.val();
+        if (d && mode === "MANUAL") {
+          document
+            .getElementById("t1")
+            .classList.toggle("on", d.kipas === "ON");
+          document
+            .getElementById("t2")
+            .classList.toggle("on", d.shading === "ON");
+          document
+            .getElementById("t3")
+            .classList.toggle("on", d.pompa_nutrisi === "ON");
+          document
+            .getElementById("t4")
+            .classList.toggle("on", d.pompa_air === "ON");
+        }
+      });
+
+      // Listen untuk AI Predictions
+      onValue(ref(db, "hidroponik_melon/ai"), (snap) => {
+        const d = snap.val();
+        if (d) {
+          document.getElementById("kontrolIklim").textContent =
+            d.kontrol_iklim || "--";
+          document.getElementById("kontrolNutrisi").textContent =
+            d.kontrol_nutrisi || "--";
+          document.getElementById("statusAir").textContent =
+            d.status_air || "--";
+          document.getElementById("kondisiTanaman").textContent =
+            d.kondisi_tanaman || "--";
+        }
+      });
+
+      // Listen untuk Harvest Predictions
+      onValue(ref(db, "hidroponik_melon/harvest"), (snap) => {
+        const d = snap.val();
+        if (d) {
+          document.getElementById("beratPanen").textContent = d.berat_panen_kg
+            ? d.berat_panen_kg.toFixed(2)
+            : "--";
+          document.getElementById("sisaHari").textContent =
+            d.sisa_hari_panen !== undefined ? d.sisa_hari_panen : "--";
+        }
+      });
+
+      document.getElementById("status").textContent = "Connected";
+      initChart();
+      lucide.createIcons();
+
+      // Fungsi untuk switch antara Selada dan Melon
+      window.switchCrop = function (crop) {
+        // Update button states
+        document.querySelectorAll(".crop-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+        event.target.closest(".crop-btn").classList.add("active");
+
+        // Update content visibility
+        document.querySelectorAll(".crop-content").forEach((content) => {
+          content.classList.remove("active");
+        });
+
+        if (crop === "lettuce") {
+          document.getElementById("lettuce-content").classList.add("active");
+        } else if (crop === "melon") {
+          document.getElementById("melon-content").classList.add("active");
+        }
+      };
+
+      const ROBOFLOW_CONFIG = {
+        harvestAPI: "https://detect.roboflow.com/prediksi-selada/1",
+        diseaseAPI:
+          "https://detect.roboflow.com/lettuce-disease-detection-zdd8k/1",
+        melonRipenessAPI: "https://serverless.roboflow.com/melon-az4ls/1",
+        melonDiseaseAPI:
+          "https://serverless.roboflow.com/melon-disease-j55st/5",
+        apiKey: "q4UPgFhZpQTxmloM5WA9",
+      };
+
+      // Database penyakit dan treatment (Update berdasarkan riset ilmiah)
+      const diseaseDatabase = {
+        Anthracnose: {
+          name: "Anthracnose (Ring Spot)",
+          symptoms:
+            "Bercak kecil melingkar basah pada daun bawah, membesar menjadi elips coklat, bagian tengah rontok meninggalkan lubang (shothole)",
+          treatments: [
+            "SEGERA buang tanaman terinfeksi dan letakkan di plastik tertutup untuk mencegah penyebaran spora",
+            "Aplikasi fungisida PREVENTIF: Quadris Flowable atau Dexter Max setiap 7-10 hari",
+            "Kurangi pembasahan daun - gunakan irigasi tetes, hindari overhead watering",
+            "Sterilisasi bench dan tray dengan larutan bleach encer (1:10)",
+            "Rotasi media tanam - keluar dari produksi selada 4-5 tahun untuk menghilangkan mikrosklerotia dari tanah",
+            "Bersihkan dan sterilisasi peralatan antar area tanam untuk mencegah perpindahan tanah terinfeksi",
+          ],
+        },
+        "Bacterial Leaf Spot": {
+          name: "Bacterial Leaf Spot (Xanthomonas)",
+          symptoms:
+            "Bercak coklat kecil dengan halo klorotik (kuning) pada daun bawah, lesi menjadi cekung dan nekrotik, menyebar ke atas",
+          treatments: [
+            "Perlakuan benih: Rendam benih dalam air panas 49°C selama 30 menit ATAU H₂O₂ 3% selama 5 menit",
+            "Aplikasi bakterisida berbasis tembaga (copper hydroxide/copper oxide) setiap 5-7 hari",
+            "Alternatif: Sodium hypochlorite 0.52% untuk desinfeksi permukaan",
+            "Jaga sirkulasi udara - hindari kelembaban tinggi >80%",
+            "Sterilisasi semua peralatan dengan alkohol 70% atau bleach",
+            "pH nutrisi optimal 5.8-6.2, EC 1.4-1.8 mS/cm",
+            "PENTING: Hindari menyentuh tanaman saat basah - bakteri menyebar lewat air",
+          ],
+        },
+        "downey mildew": {
+          name: "Downy Mildew (Bremia lactucae)",
+          symptoms:
+            "Bercak kuning kehijauan pada permukaan atas daun, pertumbuhan putih berbulu di bawah daun, jaringan mati coklat",
+          treatments: [
+            "Gunakan VARIETAS RESISTEN dengan resistensi EU 16-32 (misal: 'Muir', 'Bullseye', 'Target')",
+            "Fungisida sistemik SEBELUM infeksi: Ridomil Gold + fungisida protektan (mancozeb/copper)",
+            "Organik: Potassium bicarbonate (MilStop) 2-5 lb/acre atau Copper oxide spray ketat",
+            "Kurangi pembasahan daun - panen embun pagi dengan ventilasi yang baik",
+            "Suhu optimal pencegahan: Jaga >15°C, hindari kondisi dingin-lembab (7-13°C)",
+            "Irigasi tetes (BUKAN overhead) untuk meminimalkan kelembaban daun",
+            "Aplikasi preventif setiap 5-7 hari saat kondisi dingin dan lembab",
+          ],
+        },
+        Fungal: {
+          name: "Powdery Mildew (Golovinomyces cichoracearum)",
+          symptoms:
+            "Bercak putih bubuk pada permukaan atas daun (terutama daun tua/bawah), daun menguning kemudian coklat kering",
+          treatments: [
+            "Varietas resisten: 'Jericho', 'Sandy', 'Red Salad Bowl', 'Loma', 'Regal Oak'",
+            "Fungisida preventif: Sulfur, Potassium bicarbonate, atau biologis (Actinovate AG)",
+            "DIY organik: Baking soda 1 sdm + minyak dormant 1 sdt + sabun cair 1 sdt per 4 liter air",
+            "Jaga kelembaban relatif <96% - germinasi spora maksimal di RH >96%",
+            "Ventilasi maksimal + spacing tanaman yang cukup untuk aliran udara",
+            "Buang daun bergejala SEGERA - kumpulkan di plastik",
+            "Rotasi fungisida untuk hindari resistensi, aplikasi setiap 7-14 hari",
+          ],
+        },
+        "Pythium Root Rot": {
+          name: "Pythium Root Rot (Busuk Akar)",
+          symptoms:
+            "Akar coklat, akar luar terkelupas meninggalkan 'ekor tikus', daun layu/kuning karena serapan air buruk",
+          treatments: [
+            "KRUSIAL: Tingkatkan oksigenasi - tambah air stone/aerator kuat",
+            "Perlakuan air: Pasang UV sterilizer atau filter water treatment",
+            "Hydrogen peroxide 3%: 5-10 ml per liter larutan nutrisi (sekali seminggu)",
+            "Biologis: Bacillus subtilis, Trichoderma harzianum, atau Chaetomium globosum",
+            "Suhu larutan nutrisi: Pertahankan <22°C (ideal 18-20°C)",
+            "Inspeksi bahan tanam SEBELUM transplanting",
+            "Foot bath dengan sanitizer aktif untuk semua pekerja masuk greenhouse",
+            "Ganti larutan nutrisi lebih sering (setiap 7-10 hari)",
+          ],
+        },
+        Botrytis: {
+          name: "Botrytis Crown Rot (Grey Mold)",
+          symptoms:
+            "Jamur abu-abu fuzzy di mahkota/pangkal selada, tumbuh pada jaringan mati, pembusukan basah",
+          treatments: [
+            "Buang SEMUA daun mati dan jaringan senescing segera",
+            "Fungisida: Chlorothalonil atau biologis preventif",
+            "Ventilasi MAKSIMAL - Botrytis menyukai udara stagnan dan lembab",
+            "Jaga kelembaban <70% dengan heating + ventilation timing yang tepat",
+            "Spacing tanaman optimal untuk aliran udara",
+            "Hindari overwatering dan genangan air di area tanam",
+            "Sanitasi ketat - bersihkan semua debris tanaman",
+          ],
+        },
+        Healthy: {
+          name: "Sehat",
+          symptoms:
+            "Tidak ada gejala penyakit - daun hijau segar, pertumbuhan normal, akar putih sehat",
+          treatments: [
+            "Pertahankan kondisi optimal: pH 5.8-6.2, EC 1.4-1.8 mS/cm, suhu air 18-20°C",
+            "Monitor HARIAN untuk deteksi dini: periksa daun bawah dan sistem akar",
+            "Sanitasi rutin: bersihkan area tanam, sterilisasi peralatan mingguan",
+            "Nutrisi seimbang: N-P-K untuk leafy greens (ratio tinggi N)",
+            "Ventilasi dan airflow: pertahankan RH 60-70%, sirkulasi udara baik",
+            "Pencegahan: foot bath, isolasi area tanam, karantina tanaman baru",
+            "Log produksi: catat suhu, pH, EC harian untuk tracking",
+          ],
+        },
+      };
+
+      const melonDiseaseDatabase = {
+        Alternaria: {
+          name: "Alternaria Leaf Spot (Bercak Daun Alternaria)",
+          symptoms:
+            "Bercak coklat melingkar dengan zona konsentris, daun menguning dan layu",
+          treatments: [
+            "Aplikasi fungisida berbasis Mancozeb atau Chlorothalonil setiap 7-10 hari",
+            "Buang dan bakar daun yang terinfeksi",
+            "Hindari pembasahan daun - gunakan irigasi tetes",
+            "Rotasi tanaman dengan non-cucurbit selama 2-3 tahun",
+            "Jaga jarak tanam untuk sirkulasi udara yang baik",
+          ],
+        },
+        Anthracnose: {
+          name: "Anthracnose (Antraknosa Melon)",
+          symptoms:
+            "Bercak cekung berwarna coklat kehitaman pada buah, lesi basah dengan massa spora pink/oranye",
+          treatments: [
+            "Fungisida: Azoxystrobin atau Chlorothalonil aplikasi preventif",
+            "Buang buah terinfeksi segera dari lahan",
+            "Hindari kerja saat tanaman basah",
+            "Mulsa plastik untuk mencegah percikan tanah",
+            "Panen buah saat kering, hindari luka mekanis",
+          ],
+        },
+        "Downy Mildew": {
+          name: "Downy Mildew (Embun Bulu)",
+          symptoms:
+            "Bercak kuning angular pada daun mengikuti tulang daun, pertumbuhan jamur abu-abu di bawah daun",
+          treatments: [
+            "Fungisida sistemik: Metalaxyl atau Fosetyl-Al",
+            "Aplikasi preventif sebelum gejala muncul",
+            "Kurangi kelembaban - ventilasi maksimal",
+            "Hindari overhead irrigation di sore/malam hari",
+            "Gunakan varietas resisten jika tersedia",
+          ],
+        },
+        "Gummy Stem Blight": {
+          name: "Gummy Stem Blight (Busuk Batang)",
+          symptoms:
+            "Lesi coklat pada batang dengan eksudat getah, daun berbercak, buah membusuk",
+          treatments: [
+            "Perlakuan benih dengan fungisida sebelum tanam",
+            "Aplikasi Thiophanate-methyl atau Azoxystrobin",
+            "Sanitasi ketat - buang semua sisa tanaman terinfeksi",
+            "Rotasi tanaman minimum 3 tahun",
+            "Hindari luka pada batang/buah",
+          ],
+        },
+        "Powdery Mildew": {
+          name: "Powdery Mildew (Embun Tepung)",
+          symptoms:
+            "Bercak putih bubuk pada permukaan atas daun, daun mengering dan mati",
+          treatments: [
+            "Sulfur atau Potassium bicarbonate sebagai fungisida organik",
+            "Fungisida sintetik: Myclobutanil atau Trifloxystrobin",
+            "Semprotkan pada pagi hari untuk pengeringan cepat",
+            "Tingkatkan sirkulasi udara, kurangi kelembaban",
+            "Aplikasi setiap 7-14 hari selama musim lembab",
+          ],
+        },
+        Healthy: {
+          name: "Sehat",
+          symptoms: "Buah melon dalam kondisi sehat tanpa gejala penyakit",
+          treatments: [
+            "Pertahankan praktik budidaya yang baik",
+            "Monitor rutin untuk deteksi dini penyakit",
+            "Jaga kebersihan lahan dan peralatan",
+            "Nutrisi seimbang dengan fokus pada Kalium untuk kualitas buah",
+            "Irigasi teratur, hindari stress air",
+          ],
+        },
+      };
+
+      const melonRipenessInfo = {
+        ripe: {
+          name: "Matang Sempurna",
+          description: "Melon sudah mencapai kematangan optimal dan siap panen",
+          indicators: [
+            "Warna kulit merata dan cerah",
+            "Tekstur kulit terasa kasar (netting pattern jelas)",
+            "Aroma manis tercium dari ujung buah",
+            "Bagian batang mulai mudah lepas",
+          ],
+          actions: [
+            "Panen SEGERA di pagi hari untuk kesegaran maksimal",
+            "Potong dengan menyisakan 2-3 cm tangkai",
+            "Bersihkan dan keringkan sebelum penyimpanan",
+            "Simpan di suhu ruang 2-3 hari atau kulkas hingga 5 hari",
+            "Konsumsi dalam 1 minggu untuk rasa terbaik",
+          ],
+        },
+        unripe: {
+          name: "Belum Matang",
+          description:
+            "Melon masih dalam tahap perkembangan dan belum siap panen",
+          indicators: [
+            "Warna kulit masih kehijauan",
+            "Tekstur kulit masih halus",
+            "Belum ada aroma manis",
+            "Batang masih kuat menempel",
+          ],
+          actions: [
+            "Biarkan melon terus tumbuh di tanaman",
+            "Pastikan penyiraman teratur (jangan berlebihan)",
+            "Berikan pupuk Kalium tinggi untuk pematangan",
+            "Monitor setiap 3-5 hari untuk cek kematangan",
+            "Estimasi waktu panen: 7-14 hari lagi",
+          ],
+        },
+      };
+
+      let selectedImageHarvest = null;
+      let selectedImageDisease = null;
+
+      // Event listeners untuk DETEKSI PANEN
+      document
+        .getElementById("uploadAreaHarvest")
+        .addEventListener("click", () => {
+          document.getElementById("imageInputHarvest").click();
+        });
+
+      document
+        .getElementById("imageInputHarvest")
+        .addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+              alert("Ukuran file terlalu besar! Maksimal 5MB");
+              return;
+            }
+            selectedImageHarvest = file;
+            document.getElementById("analyzeBtnHarvest").disabled = false;
+
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              document.getElementById("previewImageHarvest").src =
+                e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      document
+        .getElementById("analyzeBtnHarvest")
+        .addEventListener("click", analyzeHarvest);
+
+      // Event listeners untuk DETEKSI PENYAKIT
+      document
+        .getElementById("uploadAreaDisease")
+        .addEventListener("click", () => {
+          document.getElementById("imageInputDisease").click();
+        });
+
+      document
+        .getElementById("imageInputDisease")
+        .addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+              alert("Ukuran file terlalu besar! Maksimal 5MB");
+              return;
+            }
+            selectedImageDisease = file;
+            document.getElementById("analyzeBtnDisease").disabled = false;
+
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              document.getElementById("previewImageDisease").src =
+                e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      document
+        .getElementById("analyzeBtnDisease")
+        .addEventListener("click", analyzeDisease);
+
+      // Fungsi analisis PANEN
+      async function analyzeHarvest() {
+        if (!selectedImageHarvest) return;
+
+        const btn = document.getElementById("analyzeBtnHarvest");
+        const btnText = document.getElementById("analyzeBtnTextHarvest");
+
+        btn.disabled = true;
+        btnText.innerHTML =
+          '<span class="loading-spinner"></span> Menganalisis...';
+
+        try {
+          const base64Image = await fileToBase64(selectedImageHarvest);
+          const harvestData = await callRoboflowAPI(
+            ROBOFLOW_CONFIG.harvestAPI,
+            base64Image,
+          );
+
+          displayHarvestResult(harvestData);
+          document.getElementById("resultsContainerHarvest").style.display =
+            "grid";
+        } catch (error) {
+          alert("Terjadi kesalahan: " + error.message);
+          console.error(error);
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = "Analisis Kesiapan Panen";
+          lucide.createIcons();
+        }
+      }
+
+      // Fungsi analisis PENYAKIT
+      async function analyzeDisease() {
+        if (!selectedImageDisease) return;
+
+        const btn = document.getElementById("analyzeBtnDisease");
+        const btnText = document.getElementById("analyzeBtnTextDisease");
+
+        btn.disabled = true;
+        btnText.innerHTML =
+          '<span class="loading-spinner"></span> Menganalisis...';
+
+        try {
+          const base64Image = await fileToBase64(selectedImageDisease);
+          const diseaseData = await callRoboflowAPI(
+            ROBOFLOW_CONFIG.diseaseAPI,
+            base64Image,
+          );
+
+          displayDiseaseResult(diseaseData);
+          document.getElementById("resultsContainerDisease").style.display =
+            "grid";
+        } catch (error) {
+          alert("Terjadi kesalahan: " + error.message);
+          console.error(error);
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = "Analisis Penyakit";
+          lucide.createIcons();
+        }
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function callRoboflowAPI(url, base64Image) {
+        const response = await fetch(
+          `${url}?api_key=${ROBOFLOW_CONFIG.apiKey}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: base64Image,
+          },
+        );
+
+        if (!response.ok) {
+          throw new Error("API request failed");
+        }
+
+        return await response.json();
+      }
+
+      function displayHarvestResult(harvestData) {
+        const harvestResult = document.getElementById("harvestResult");
+
+        if (harvestData.predictions && harvestData.predictions.length > 0) {
+          const prediction = harvestData.predictions[0];
+          const isReady =
+            prediction.class === "siap_panen" || prediction.confidence > 0.7;
+          const confidence = (prediction.confidence * 100).toFixed(1);
+
+          harvestResult.innerHTML = `
+      <div class="result-badge ${isReady ? "ready" : "not-ready"}">
+        <i data-lucide="${isReady ? "check-circle" : "clock"}"></i>
+        ${isReady ? "Siap Panen" : "Belum Siap Panen"}
+      </div>
+      <div class="info-text">
+        <strong>Confidence:</strong> ${confidence}%
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width: ${confidence}%"></div>
+        </div>
+      </div>
+      <div class="info-text" style="margin-top: 15px;">
+        ${
+          isReady
+            ? "✅ Selada sudah mencapai ukuran optimal dan siap untuk dipanen. Panen sebaiknya dilakukan di pagi hari untuk kesegaran maksimal."
+            : "⏳ Selada masih perlu waktu untuk tumbuh. Pantau terus perkembangannya dan pastikan nutrisi terpenuhi. Estimasi waktu panen: 7-14 hari lagi."
+        }
+      </div>
+      ${
+        isReady
+          ? `
+        <div class="disease-info" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3);">
+          <div class="treatment-title" style="color: #22c55e;">
+            <i data-lucide="clipboard-list"></i>
+            Tips Panen:
+          </div>
+          <ul class="treatment-list">
+            <li>Panen di pagi hari (pukul 06:00-08:00) saat suhu sejuk</li>
+            <li>Gunakan pisau bersih dan tajam</li>
+            <li>Potong 2-3 cm di atas media tanam</li>
+            <li>Simpan di suhu 4-7°C setelah panen</li>
+            <li>Konsumsi dalam 3-5 hari untuk kesegaran optimal</li>
+          </ul>
+        </div>
+      `
+          : ""
+      }
+    `;
+        } else {
+          harvestResult.innerHTML =
+            '<div class="info-text">❌ Tidak ada deteksi selada dalam gambar. Pastikan foto menampilkan keseluruhan tanaman selada dengan jelas.</div>';
+        }
+
+        lucide.createIcons();
+      }
+
+      let selectedImageMelonRipeness = null;
+      let selectedImageMelonDisease = null;
+
+      // Event listeners untuk DETEKSI KEMATANGAN MELON
+      document
+        .getElementById("uploadAreaMelonRipeness")
+        .addEventListener("click", () => {
+          document.getElementById("imageInputMelonRipeness").click();
+        });
+
+      document
+        .getElementById("imageInputMelonRipeness")
+        .addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+              alert("Ukuran file terlalu besar! Maksimal 5MB");
+              return;
+            }
+            selectedImageMelonRipeness = file;
+            document.getElementById("analyzeBtnMelonRipeness").disabled = false;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              document.getElementById("previewImageMelonRipeness").src =
+                e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      document
+        .getElementById("analyzeBtnMelonRipeness")
+        .addEventListener("click", analyzeMelonRipeness);
+
+      // Event listeners untuk DETEKSI PENYAKIT MELON
+      document
+        .getElementById("uploadAreaMelonDisease")
+        .addEventListener("click", () => {
+          document.getElementById("imageInputMelonDisease").click();
+        });
+
+      document
+        .getElementById("imageInputMelonDisease")
+        .addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+              alert("Ukuran file terlalu besar! Maksimal 5MB");
+              return;
+            }
+            selectedImageMelonDisease = file;
+            document.getElementById("analyzeBtnMelonDisease").disabled = false;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              document.getElementById("previewImageMelonDisease").src =
+                e.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      document
+        .getElementById("analyzeBtnMelonDisease")
+        .addEventListener("click", analyzeMelonDisease);
+
+      // Fungsi analisis KEMATANGAN MELON
+      async function analyzeMelonRipeness() {
+        if (!selectedImageMelonRipeness) return;
+
+        const btn = document.getElementById("analyzeBtnMelonRipeness");
+        const btnText = document.getElementById("analyzeBtnTextMelonRipeness");
+
+        btn.disabled = true;
+        btnText.innerHTML =
+          '<span class="loading-spinner"></span> Menganalisis...';
+
+        try {
+          const base64Image = await fileToBase64(selectedImageMelonRipeness);
+          const ripenessData = await callRoboflowAPI(
+            ROBOFLOW_CONFIG.melonRipenessAPI,
+            base64Image,
+          );
+
+          displayMelonRipenessResult(ripenessData);
+          document.getElementById(
+            "resultsContainerMelonRipeness",
+          ).style.display = "grid";
+        } catch (error) {
+          alert("Terjadi kesalahan: " + error.message);
+          console.error(error);
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = "Analisis Kematangan";
+          lucide.createIcons();
+        }
+      }
+
+      // Fungsi analisis PENYAKIT MELON
+      async function analyzeMelonDisease() {
+        if (!selectedImageMelonDisease) return;
+
+        const btn = document.getElementById("analyzeBtnMelonDisease");
+        const btnText = document.getElementById("analyzeBtnTextMelonDisease");
+
+        btn.disabled = true;
+        btnText.innerHTML =
+          '<span class="loading-spinner"></span> Menganalisis...';
+
+        try {
+          const base64Image = await fileToBase64(selectedImageMelonDisease);
+          const diseaseData = await callRoboflowAPI(
+            ROBOFLOW_CONFIG.melonDiseaseAPI,
+            base64Image,
+          );
+
+          displayMelonDiseaseResult(diseaseData);
+          document.getElementById(
+            "resultsContainerMelonDisease",
+          ).style.display = "grid";
+        } catch (error) {
+          alert("Terjadi kesalahan: " + error.message);
+          console.error(error);
+        } finally {
+          btn.disabled = false;
+          btnText.textContent = "Analisis Penyakit Melon";
+          lucide.createIcons();
+        }
+      }
+
+      function displayMelonRipenessResult(ripenessData) {
+        const resultDiv = document.getElementById("melonRipenessResult");
+
+        if (ripenessData.predictions && ripenessData.predictions.length > 0) {
+          const prediction = ripenessData.predictions[0];
+          const className = prediction.class.toLowerCase();
+          const confidence = (prediction.confidence * 100).toFixed(1);
+          const isRipe =
+            className.includes("ripe") || className.includes("matang");
+
+          const info = isRipe
+            ? melonRipenessInfo.ripe
+            : melonRipenessInfo.unripe;
+
+          resultDiv.innerHTML = `
+      <div class="result-badge ${isRipe ? "ready" : "not-ready"}">
+        <i data-lucide="${isRipe ? "check-circle" : "clock"}"></i>
+        ${info.name}
+      </div>
+      <div class="info-text">
+        <strong>Confidence:</strong> ${confidence}%
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width: ${confidence}%"></div>
+        </div>
+      </div>
+      <div class="info-text" style="margin-top: 15px;">
+        ${info.description}
+      </div>
+      <div class="disease-info" style="background: rgba(${
+        isRipe ? "34, 197, 94" : "245, 158, 11"
+      }, 0.1); border-color: rgba(${
+        isRipe ? "34, 197, 94" : "245, 158, 11"
+      }, 0.3);">
+        <div class="treatment-title" style="color: ${
+          isRipe ? "#22c55e" : "#f59e0b"
+        };">
+          <i data-lucide="list"></i>
+          Indikator:
+        </div>
+        <ul class="treatment-list">
+          ${info.indicators.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+        <div class="treatment-title" style="color: ${
+          isRipe ? "#22c55e" : "#f59e0b"
+        };">
+          <i data-lucide="clipboard-check"></i>
+          ${isRipe ? "Langkah Panen:" : "Perawatan:"}
+        </div>
+        <ul class="treatment-list">
+          ${info.actions.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+        } else {
+          resultDiv.innerHTML =
+            '<div class="info-text">❌ Tidak dapat mendeteksi melon dalam gambar. Pastikan foto menampilkan buah melon dengan jelas.</div>';
+        }
+
+        lucide.createIcons();
+      }
+
+      function displayMelonDiseaseResult(diseaseData) {
+        const resultDiv = document.getElementById("melonDiseaseResult");
+
+        if (diseaseData.predictions && diseaseData.predictions.length > 0) {
+          const prediction = diseaseData.predictions[0];
+          const diseaseClass = prediction.class;
+          const confidence = (prediction.confidence * 100).toFixed(1);
+          const isHealthy =
+            diseaseClass.toLowerCase().includes("healthy") ||
+            diseaseClass.toLowerCase().includes("sehat");
+
+          const diseaseInfo = melonDiseaseDatabase[diseaseClass] || {
+            name: diseaseClass,
+            symptoms: "Data penyakit tidak tersedia",
+            treatments: [
+              "Konsultasi dengan ahli pertanian untuk identifikasi lebih lanjut",
+            ],
+          };
+
+          resultDiv.innerHTML = `
+      <div class="result-badge ${isHealthy ? "healthy" : "diseased"}">
+        <i data-lucide="${isHealthy ? "check-circle" : "alert-triangle"}"></i>
+        ${isHealthy ? "Sehat" : "Terdeteksi Penyakit"}
+      </div>
+      <div class="info-text">
+        <strong>Confidence:</strong> ${confidence}%
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width: ${confidence}%"></div>
+        </div>
+      </div>
+      
+      ${
+        !isHealthy
+          ? `
+        <div class="disease-info">
+          <div class="disease-name">
+            <i data-lucide="alert-circle"></i>
+            ${diseaseInfo.name}
+          </div>
+          <div class="info-text">
+            <strong>Gejala:</strong> ${diseaseInfo.symptoms}
+          </div>
+          <div class="treatment-title">
+            <i data-lucide="pill"></i>
+            Solusi Pengobatan:
+          </div>
+          <ul class="treatment-list">
+            ${diseaseInfo.treatments.map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+          <div class="treatment-title">
+            <i data-lucide="shield-check"></i>
+            Pencegahan Umum:
+          </div>
+          <ul class="treatment-list">
+            <li>Rotasi tanaman dengan non-cucurbit</li>
+            <li>Sanitasi lahan - buang sisa tanaman sakit</li>
+            <li>Gunakan mulsa untuk mencegah percikan tanah</li>
+            <li>Hindari kerja saat tanaman basah</li>
+            <li>Monitor rutin dan deteksi dini</li>
+          </ul>
+        </div>
+      `
+          : `
+        <div class="disease-info" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3);">
+          <div class="disease-name" style="color: #22c55e;">
+            <i data-lucide="check-circle"></i>
+            Tanaman/Buah Sehat
+          </div>
+          <div class="info-text">
+            ✅ Tidak ditemukan gejala penyakit pada melon!
+          </div>
+          <div class="treatment-title">
+            <i data-lucide="heart"></i>
+            Perawatan Lanjutan:
+          </div>
+          <ul class="treatment-list">
+            ${diseaseInfo.treatments.map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+        </div>
+      `
+      }
+    `;
+        } else {
+          resultDiv.innerHTML =
+            '<div class="info-text">❌ Tidak dapat mendeteksi kondisi kesehatan melon. Pastikan foto menampilkan daun/buah dengan jelas.</div>';
+        }
+
+        lucide.createIcons();
+      }
+
+      function displayDiseaseResult(diseaseData) {
+        const diseaseResult = document.getElementById("diseaseResult");
+
+        if (diseaseData.predictions && diseaseData.predictions.length > 0) {
+          const prediction = diseaseData.predictions[0];
+          const diseaseClass = prediction.class;
+          const confidence = (prediction.confidence * 100).toFixed(1);
+          const isHealthy = diseaseClass.toLowerCase().includes("healthy");
+
+          const diseaseInfo = diseaseDatabase[diseaseClass] || {
+            name: diseaseClass,
+            symptoms: "Data penyakit tidak tersedia",
+            treatments: ["Konsultasi dengan ahli pertanian"],
+          };
+
+          diseaseResult.innerHTML = `
+      <div class="result-badge ${isHealthy ? "healthy" : "diseased"}">
+        <i data-lucide="${isHealthy ? "check-circle" : "alert-triangle"}"></i>
+        ${isHealthy ? "Sehat" : "Terdeteksi Penyakit"}
+      </div>
+      <div class="info-text">
+        <strong>Confidence:</strong> ${confidence}%
+        <div class="confidence-bar">
+          <div class="confidence-fill" style="width: ${confidence}%"></div>
+        </div>
+      </div>
+      
+      ${
+        !isHealthy
+          ? `
+        <div class="disease-info">
+          <div class="disease-name">
+            <i data-lucide="alert-circle"></i>
+            ${diseaseInfo.name}
+          </div>
+          <div class="info-text">
+            <strong>Gejala:</strong> ${diseaseInfo.symptoms}
+          </div>
+          <div class="treatment-title">
+            <i data-lucide="pill"></i>
+            Solusi Pengobatan:
+          </div>
+          <ul class="treatment-list">
+            ${diseaseInfo.treatments.map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+          <div class="treatment-title">
+            <i data-lucide="shield-check"></i>
+            Pencegahan:
+          </div>
+          <ul class="treatment-list">
+            <li>Jaga kebersihan area tanam dan peralatan</li>
+            <li>Monitor kondisi tanaman setiap hari</li>
+            <li>Isolasi tanaman sakit segera</li>
+            <li>Pertahankan kondisi lingkungan optimal</li>
+          </ul>
+        </div>
+      `
+          : `
+        <div class="disease-info" style="background: rgba(34, 197, 94, 0.1); border-color: rgba(34, 197, 94, 0.3);">
+          <div class="disease-name" style="color: #22c55e;">
+            <i data-lucide="check-circle"></i>
+            Tanaman Sehat
+          </div>
+          <div class="info-text">
+            ✅ Tanaman dalam kondisi sehat! Tidak ditemukan gejala penyakit.
+          </div>
+          <div class="treatment-title">
+            <i data-lucide="heart"></i>
+            Perawatan Rutin:
+          </div>
+          <ul class="treatment-list">
+            ${diseaseInfo.treatments.map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+        </div>
+      `
+      }
+    `;
+        } else {
+          diseaseResult.innerHTML =
+            '<div class="info-text">❌ Tidak dapat mendeteksi kondisi kesehatan tanaman. Pastikan foto menampilkan daun dengan jelas dan pencahayaan cukup.</div>';
+        }
+
+        lucide.createIcons();
+      }
+
+      // Initialize icons on page load
+      document.addEventListener("DOMContentLoaded", () => {
+        lucide.createIcons();
+      });
+    </script>
+  </body>
+</html>
